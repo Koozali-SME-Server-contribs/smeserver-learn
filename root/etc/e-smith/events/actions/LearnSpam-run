@@ -1,0 +1,6 @@
+#!/bin/bash
+
+sa-learn --sync --dbpath /var/spool/spamd/.spamassassin -u spamd
+chown spamd.spamd /var/spool/spamd/.spamassassin/bayes_*
+chown spamd.spamd /var/spool/spamd/.spamassassin/bayes.mutex
+chmod 640 /var/spool/spamd/.spamassassin/bayes_* 
