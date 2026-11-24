@@ -3,7 +3,7 @@
 # Name: Jean-Philippe Pialasse.
 %define name smeserver-learn
 %define version 1.0
-%define release 18
+%define release 19
 
 Summary: SME Server Mails Learning script
 Name: %{name}
@@ -27,6 +27,9 @@ by droping mail in special folders of their mailbox (working only with imap)
 - Whitelist the sender so his mails won't be taged as spam again
 
 %changelog
+* Mon Nov 23 2026 Jean-Philippe Pialasse <jpp@koozali.org> 1.0-19.sme
+- fix message differ from size [SME: 13858]
+
 * Sun Sep 08 2024 fix-e-smith-pkg.sh by Trevor Batley <trevor@batley.id.au> 1.0-18.sme
 - Fix e-smith references in smeserver-learn [SME: 12732]
 

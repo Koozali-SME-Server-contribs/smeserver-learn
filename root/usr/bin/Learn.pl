@@ -234,12 +234,19 @@ foreach my $user (@users) {
                                                         $email->header_set("X-Spam-Level",'*');
                                                         $email->header_set("X-Spam-Status",'No, score=0.0 required=4.0 autolearn=disabled');
 						}
-						# encoding as MIME Q (not B)  with UTF8 as default.
-						my $cleanTag= encode("MIME-Q",$sadb->get_prop($mode, "tag"));
-						$email->header_set("Subject",$cleanTag.$Subject);
-						open(MAILFILEWRITE,">","$filetolearn");
-						print(MAILFILEWRITE $email->as_string);
-						close(MAILFILEWRITE)
+						# encoding as MIME Q (not B) with UTF8 as default.
+                                                my $cleanTag= encode("MIME-Q",$sadb->get_prop($mode, "tag"));
+                                                $email->header_set("Subject",$cleanTag.$Subject);
+
+                                                # Save ownership
+                                                my ($uid, $gid) = (stat($filetolearn))[4,5];
+
+                                                open(MAILFILEWRITE, ">:encoding(UTF-8)", $filetolearn);
+                                                print(MAILFILEWRITE $email->as_string);
+                                                close(MAILFILEWRITE);
+
+                                                # Restore ownership
+                                                chown($uid, $gid, $filetolearn) if defined $uid;
 					}
 					my $mvdir;
 					if ($mode eq "LearnAsSpam") {
@@ -248,7 +255,12 @@ foreach my $user (@users) {
 					else {
 						$mvdir = $MailDir . "/cur/";
 					}
-					`mv $filetolearn $mvdir`;
+					# Removing old size tag (,S=... et ,W=...) in destination file
+                                        my $destfile = $spamfile;
+                                        $destfile =~ s/,S=\d+(?:,W=\d+)?//g;
+
+                                        rename($filetolearn, $mvdir . $destfile) 
+                                            or warn "Error moving $filetolearn to $mvdir$destfile : $!\n";
 				}
 			}
   		   }
